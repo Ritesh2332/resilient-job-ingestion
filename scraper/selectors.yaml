@@ -1,0 +1,13 @@
+primary:
+  job_card: ".job-card"
+  title: ".job-title"
+  company: ".company"
+  location: ".location"
+  description: ".description"
+
+fallback:
+  job_card: "[data-job-id]"
+  title: "h2"
+  company: ".company"
+  location: ".location"
+  description: ".description"

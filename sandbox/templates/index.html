@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobBoardX</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .job-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .job-title {
+            margin: 0 0 8px;
+        }
+
+        .company {
+            font-weight: bold;
+        }
+
+        .location {
+            color: #666;
+        }
+
+        .description {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>JobBoardX</h1>
+    <p class="subtitle">Public job listings sandbox</p>
+
+    <div id="job-list">
+
+        {% for job in jobs %}
+
+        {% if markup_version == "normal" %}
+
+        <article class="job-card" data-job-id="{{ job.id }}">
+
+            <h2 class="job-title">
+                {{ job.title }}
+            </h2>
+
+            <div class="company">
+                {{ job.company }}
+            </div>
+
+            <div class="location">
+                {{ job.location }} · {{ job.type }}
+            </div>
+
+            <p class="description">
+                {{ job.description }}
+            </p>
+
+        </article>
+
+        {% else %}
+
+        <article class="job" data-job-id="{{ job.id }}">
+
+            <h2 class="position">
+                {{ job.title }}
+            </h2>
+
+            <div class="company">
+                {{ job.company }}
+            </div>
+
+            <div class="location">
+                {{ job.location }} · {{ job.type }}
+            </div>
+
+            <p class="description">
+                {{ job.description }}
+            </p>
+
+        </article>
+
+        {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>
+

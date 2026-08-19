@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Job Ingestion Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .success {
+            font-weight: bold;
+        }
+
+        .failed {
+            font-weight: bold;
+        }
+
+        .job {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        .job h2 {
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .company {
+            font-weight: bold;
+        }
+
+        .location {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .description {
+            margin-top: 12px;
+        }
+
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Job Ingestion Dashboard</h1>
+
+    <p class="subtitle">
+        Resilient ingestion pipeline status
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="label">Source</div>
+            <div class="value" id="source">Loading...</div>
+        </div>
+
+        <div class="card">
+            <div class="label">System Status</div>
+            <div class="value success" id="status">Loading...</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Jobs Stored</div>
+            <div class="value" id="job-count">0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Last Run</div>
+            <div class="value" id="last-run">Loading...</div>
+        </div>
+
+    </div>
+
+    <div class="card" style="margin-bottom: 30px;">
+
+        <h2>Latest Ingestion</h2>
+
+        <p>
+            Status:
+            <strong id="run-status">Loading...</strong>
+        </p>
+
+        <p>
+            Jobs found:
+            <strong id="jobs-found">0</strong>
+        </p>
+
+        <p>
+            New jobs:
+            <strong id="jobs-inserted">0</strong>
+        </p>
+
+        <p>
+            Started:
+            <strong id="started-at">-</strong>
+        </p>
+
+        <p>
+            Completed:
+            <strong id="completed-at">-</strong>
+        </p>
+
+        <p id="error-row" style="display: none;">
+            Error:
+            <strong id="run-error"></strong>
+        </p>
+
+    </div>
+
+    <h2>Stored Jobs</h2>
+
+    <div id="jobs"></div>
+
+    <script>
+        async function loadDashboard() {
+
+            const healthResponse = await fetch("/api/health");
+            const health = await healthResponse.json();
+
+            document.getElementById("source").textContent =
+                health.source;
+
+            document.getElementById("status").textContent =
+                health.status;
+
+            const jobsResponse = await fetch("/api/stored-jobs");
+            const jobs = await jobsResponse.json();
+
+            document.getElementById("job-count").textContent =
+                jobs.length;
+
+            const runsResponse = await fetch("/api/runs");
+            const runs = await runsResponse.json();
+
+            if (runs.length > 0) {
+
+                const latest = runs[0];
+
+                document.getElementById("last-run").textContent =
+                    latest.status;
+
+                document.getElementById("run-status").textContent =
+                    latest.status;
+
+                document.getElementById("jobs-found").textContent =
+                    latest.jobs_found;
+
+                document.getElementById("jobs-inserted").textContent =
+                    latest.jobs_inserted;
+
+                document.getElementById("started-at").textContent =
+                    latest.started_at;
+
+                document.getElementById("completed-at").textContent =
+                    latest.completed_at || "Still running";
+
+                if (latest.error) {
+                    document.getElementById("error-row").style.display =
+                        "block";
+
+                    document.getElementById("run-error").textContent =
+                        latest.error;
+                }
+            }
+
+            const container = document.getElementById("jobs");
+
+            container.innerHTML = jobs.map(job => `
+                <div class="job">
+                    <h2>${job.title}</h2>
+                    <div class="company">${job.company}</div>
+                    <div class="location">${job.location}</div>
+                    <p class="description">${job.description}</p>
+                </div>
+            `).join("");
+        }
+
+        loadDashboard();
+    </script>
+
+</body>
+
+</html>
